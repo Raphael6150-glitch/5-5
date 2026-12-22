@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>5×5 训练记录</title>
+  <style>
+    /* ==================== [模块 1] 设计令牌与深浅色主题变量 ==================== */
+    :root {
+      --bg-page: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-elevated: #f9f9fb;
+      --bg-input: #f2f2f7;
+      --bg-segment: #e5e5ea;
+      --bg-segment-active: #ffffff;
+      --text-primary: #1c1c1e;
+      --text-secondary: #636366;
+      --text-tertiary: #8e8e93;
+      --border-subtle: rgba(60, 60, 67, 0.12);
+      --border-strong: rgba(60, 60, 67, 0.22);
+      --accent: #007aff;
+      --accent-pressed: #0062cc;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --plan-a: #007aff;
+      --plan-a-soft: rgba(0, 122, 255, 0.12);
+      --plan-b: #34c759;
+      --plan-b-soft: rgba(52, 199, 89, 0.14);
+      --danger: #ff3b30;
+      --danger-soft: rgba(255, 59, 48, 0.12);
+      --warning: #ff9500;
+      --warning-soft: rgba(255, 149, 0, 0.14);
+      --chart-grid: rgba(60, 60, 67, 0.10);
+      --chart-area-top: rgba(0, 122, 255, 0.20);
+      --chart-area-bottom: rgba(0, 122, 255, 0.00);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.03);
+      --shadow-sheet: 0 -8px 30px rgba(0, 0, 0, 0.16);
+      --overlay: rgba(0, 0, 0, 0.42);
+      --radius-xl: 20px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-page: #000000;
+        --bg-card: #1c1c1e;
+        --bg-elevated: #2c2c2e;
+        --bg-input: #2c2c2e;
+        --bg-segment: #2c2c2e;
+        --bg-segment-active: #3a3a3c;
+        --text-primary: #f2f2f7;
+        --text-secondary: #aeaeb2;
+        --text-tertiary: #8e8e93;
+        --border-subtle: rgba(255, 255, 255, 0.10);
+        --border-strong: rgba(255, 255, 255, 0.20);
+        --accent: #0a84ff;
+        --accent-pressed: #409cff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --plan-a: #0a84ff;
+        --plan-a-soft: rgba(10, 132, 255, 0.18);
+        --plan-b: #30d158;
+        --plan-b-soft: rgba(48, 209, 88, 0.18);
+        --danger: #ff453a;
+        --danger-soft: rgba(255, 69, 58, 0.18);
+        --warning: #ff9f0a;
+        --warning-soft: rgba(255, 159, 10, 0.18);
+        --chart-grid: rgba(255, 255, 255, 0.10);
+        --chart-area-top: rgba(10, 132, 255, 0.28);
+        --chart-area-bottom: rgba(10, 132, 255, 0.00);
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.55);
+        --overlay: rgba(0, 0, 0, 0.68);
+      }
+    }
+
+    /* ==================== [模块 2] 基础排版与页面布局 ==================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      padding-top: calc(16px + env(safe-area-inset-top));
+      padding-right: calc(16px + env(safe-area-inset-right));
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      padding-left: calc(16px + env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-card {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      border: 0.5px solid var(--border-subtle);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== [模块 3] 顶部标题与异常警示栏 ==================== */
+    .app-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 4px 2px 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    .app-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .alert-banner {
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid transparent;
+    }
+
+    .alert-banner.alert-error {
+      background-color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .alert-banner.alert-warning {
+      background-color: var(--warning-soft);
+      border-color: var(--warning);
+    }
+
+    .alert-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .alert-banner.alert-error .alert-title {
+      color: var(--danger);
+    }
+
+    .alert-banner.alert-warning .alert-title {
+      color: var(--warning);
+    }
+
+    .alert-message {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .alert-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .alert-btn {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--accent);
+      border: 0.5px solid var(--border-strong);
+    }
+
+    /* ==================== [模块 4] 下次计划与主记录操作区 ==================== */
+    .next-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .next-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .next-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .next-plan-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .plan-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .plan-badge.plan-a {
+      background-color: var(--plan-a-soft);
+      color: var(--plan-a);
+    }
+
+    .plan-badge.plan-b {
+      background-color: var(--plan-b-soft);
+      color: var(--plan-b);
+    }
+
+    .next-exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .next-exercise-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 15px;
+    }
+
+    .next-exercise-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .next-exercise-scheme {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      margin-left: 6px;
+    }
+
+    .next-exercise-last {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 52px;
+      border-radius: 14px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn-primary:active {
+      background-color: var(--accent-pressed);
+      transform: scale(0.985);
+    }
+
+    /* ==================== [模块 5] 最新重量概览区块 ==================== */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .overview-item {
+      background-color: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border: 0.5px solid var(--border-subtle);
+    }
+
+    .overview-item-wide {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .overview-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .overview-value-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .overview-weight {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .overview-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+    }
+
+    .overview-date {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== [模块 6] 重量变化趋势图区块 ==================== */
+    .chart-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .chart-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chart-tab {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 0.5px solid var(--border-subtle);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chart-tab.active {
+      background-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .chart-container {
+      width: 100%;
+      min-height: 196px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-elevated);
+      border-radius: var(--radius-md);
+      padding: 10px 8px 6px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-empty {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    /* ==================== [模块 7] 历史记录列表区块 ==================== */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--text-tertiary);
+      font-size: 15px;
+      background-color: var(--bg-elevated);
+      border-radius: var(--radius-md);
+    }
+
+    .history-card {
+      background-color: var(--bg-elevated);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      border: 0.5px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-date {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-inline {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-card);
+      color: var(--accent);
+      border: 0.5px solid var(--border-subtle);
+    }
+
+    .btn-inline.btn-danger {
+      color: var(--danger);
+    }
+
+    .history-lifts {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .history-lift-cell {
+      background-color: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-lift-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .history-lift-weight {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background-color: var(--bg-card);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ==================== [模块 8] 备份与恢复区块 ==================== */
+    .backup-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      min-height: 46px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-elevated);
+      color: var(--accent);
+      font-size: 15px;
+      font-weight: 600;
+      border: 0.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.985);
+      background-color: var(--accent-soft);
+    }
+
+    .backup-hint {
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: var(--text-tertiary);
+      line-height: 1.5;
+    }
+
+    /* ==================== [模块 9] 训练记录与确认弹窗区块 ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--overlay);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 1000;
+      padding: 0;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      background-color: var(--bg-card);
+      border-radius: 24px 24px 0 0;
+      box-shadow: var(--shadow-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    .modal-header {
+      padding: 16px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+      border-top: 0.5px solid var(--border-subtle);
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+      background-color: var(--bg-card);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-hint {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .segment-control {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background-color: var(--bg-segment);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segment-btn {
+      min-height: 40px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .segment-btn.active {
+      background-color: var(--bg-segment-active);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .text-input,
+    .date-input,
+    .note-textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1.5px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .date-input {
+      min-height: 48px;
+    }
+
+    .note-textarea {
+      resize: vertical;
+      min-height: 74px;
+      line-height: 1.45;
+    }
+
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-unit .text-input {
+      padding-right: 48px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-unit-suffix {
+      position: absolute;
+      right: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      pointer-events: none;
+    }
+
+    .field-invalid {
+      border-color: var(--danger) !important;
+      background-color: var(--danger-soft) !important;
+    }
+
+    .field-error {
+      font-size: 13px;
+      color: var(--danger);
+      font-weight: 500;
+      min-height: 0;
+    }
+
+    .form-summary-error {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .modal-btn-cancel {
+      flex: 1;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 600;
+      border: 0.5px solid var(--border-strong);
+    }
+
+    .modal-btn-confirm {
+      flex: 1.5;
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-btn-confirm.btn-confirm-danger {
+      background-color: var(--danger);
+    }
+
+    .confirm-message {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-primary);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background-color: rgba(28, 28, 30, 0.92);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .toast {
+        background-color: rgba(242, 242, 247, 0.94);
+        color: #1c1c1e;
+      }
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- ==================== [区块 1] 页面头部与异常提示栏 ==================== -->
+    <header class="app-header">
+      <h1 class="app-title">5×5 训练记录</h1>
+      <span class="app-subtitle">StrongLifts · kg</span>
+    </header>
+
+    <section id="alertBanner" class="alert-banner hidden" role="alert" aria-live="assertive">
+      <h2 id="alertTitle" class="alert-title"></h2>
+      <p id="alertMessage" class="alert-message"></p>
+      <div id="alertActions" class="alert-actions"></div>
+    </section>
+
+    <!-- ==================== [区块 2] 下次训练计划与开始记录入口 ==================== -->
+    <section class="section-card next-card" aria-label="下次训练计划">
+      <div class="next-top">
+        <div>
+          <div class="next-label">本次应练计划</div>
+          <h2 id="nextPlanTitle" class="next-plan-title">训练 A</h2>
+        </div>
+        <span id="nextPlanBadge" class="plan-badge plan-a">计划 A</span>
+      </div>
+
+      <div id="nextExerciseList" class="next-exercise-list"></div>
+
+      <button type="button" id="startRecordBtn" class="btn-primary">开始记录</button>
+    </section>
+
+    <!-- ==================== [区块 3] 最新重量概览 ==================== -->
+    <section class="section-card" aria-label="最新重量概览">
+      <div class="section-header">
+        <h2 class="section-title">最新重量概览</h2>
+        <span class="section-subtitle">单位：kg</span>
+      </div>
+      <div id="overviewGrid" class="overview-grid"></div>
+    </section>
+
+    <!-- ==================== [区块 4] 重量变化趋势图 ==================== -->
+    <section class="section-card" aria-label="重量变化趋势">
+      <div class="section-header">
+        <h2 class="section-title">重量变化趋势</h2>
+        <span id="chartSubtitle" class="section-subtitle"></span>
+      </div>
+      <div id="chartTabs" class="chart-tabs" role="tablist" aria-label="选择动作"></div>
+      <div id="chartContainer" class="chart-container"></div>
+    </section>
+
+    <!-- ==================== [区块 5] 历史训练记录 ==================== -->
+    <section class="section-card" aria-label="历史训练记录">
+      <div class="section-header">
+        <h2 class="section-title">历史记录</h2>
+        <span id="historyCount" class="section-subtitle"></span>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- ==================== [区块 6] 数据备份与恢复 ==================== -->
+    <section class="section-card" aria-label="数据备份与恢复">
+      <div class="section-header">
+        <h2 class="section-title">数据备份与恢复</h2>
+      </div>
+      <div class="backup-actions">
+        <button type="button" id="exportBackupBtn" class="btn-secondary">导出 JSON 备份</button>
+        <button type="button" id="importBackupBtn" class="btn-secondary">从备份文件恢复</button>
+      </div>
+      <input type="file" id="importFileInput" class="hidden" accept=".json,application/json">
+      <p class="backup-hint">每次保存、编辑或删除记录后都会自动触发下载全量 JSON 备份文件；将 Safari 默认下载路径设为 iCloud 云盘文件夹即可直接归档。</p>
+    </section>
+  </main>
+
+  <!-- ==================== [区块 7] 训练记录表单弹窗 ==================== -->
+  <div id="recordModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="recordModalTitle" class="modal-title">记录本次训练</h2>
+        <button type="button" id="recordModalCloseBtn" class="modal-close" aria-label="关闭">关闭</button>
+      </div>
+      <form id="recordForm" class="modal-body" novalidate>
+        <div id="formSummaryError" class="form-summary-error hidden" role="alert"></div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <span class="form-label">训练计划</span>
+            <span class="form-hint">默认 A/B 交替，可手动切换</span>
+          </div>
+          <div class="segment-control" role="group" aria-label="选择训练计划">
+            <button type="button" id="planToggleA" class="segment-btn active" data-plan="A">计划 A</button>
+            <button type="button" id="planToggleB" class="segment-btn" data-plan="B">计划 B</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="workoutDateInput" class="form-label">训练日期</label>
+          </div>
+          <input type="date" id="workoutDateInput" class="date-input" min="2000-01-01" max="2100-12-31" required>
+          <div id="workoutDateError" class="field-error hidden"></div>
+        </div>
+
+        <div id="exerciseInputsContainer" class="form-group"></div>
+
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="workoutNoteInput" class="form-label">训练备注（选填）</label>
+            <span id="noteCharCount" class="form-hint">0 / 200</span>
+          </div>
+          <textarea id="workoutNoteInput" class="note-textarea" maxlength="200" placeholder="可记录当日状态或注意事项"></textarea>
+          <div id="workoutNoteError" class="field-error hidden"></div>
+        </div>
+      </form>
+      <div class="modal-footer">
+        <button type="button" id="recordCancelBtn" class="modal-btn-cancel">取消</button>
+        <button type="submit" form="recordForm" id="recordSubmitBtn" class="modal-btn-confirm">保存记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== [区块 8] 通用确认弹窗（删除/恢复） ==================== -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">请确认</h2>
+        <button type="button" id="confirmModalCloseBtn" class="modal-close" aria-label="关闭">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="confirmCancelBtn" class="modal-btn-cancel">取消</button>
+        <button type="button" id="confirmOkBtn" class="modal-btn-confirm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== [区块 9] 轻量消息提示（Toast） ==================== -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== [模块 1] 常量配置与 5x5 计划定义 ==================== */
+      const APP_ID = '5x5-workout-tracker';
+      const SCHEMA_VERSION = 1;
+      const STORAGE_KEY = 'stronglifts_5x5_records_v1';
+      const UNIT = 'kg';
+
+      const MIN_WEIGHT = 0.01;
+      const MAX_WEIGHT = 1000;
+      const MAX_NOTE_LENGTH = 200;
+      const MAX_RECORDS = 10000;
+      const MAX_IMPORT_FILE_BYTES = 5 * 1024 * 1024;
+      const MIN_YEAR = 2000;
+      const MAX_YEAR = 2100;
+
+      const EXERCISES = Object.freeze({
+        squat: Object.freeze({ key: 'squat', name: '深蹲', scheme: '5×5' }),
+        bench: Object.freeze({ key: 'bench', name: '卧推', scheme: '5×5' }),
+        row: Object.freeze({ key: 'row', name: '杠铃划船', scheme: '5×5' }),
+        ohp: Object.freeze({ key: 'ohp', name: '推举', scheme: '5×5' }),
+        deadlift: Object.freeze({ key: 'deadlift', name: '硬拉', scheme: '1×5' })
+      });
+
+      const EXERCISE_ORDER = Object.freeze(['squat', 'bench', 'row', 'ohp', 'deadlift']);
+
+      const PLANS = Object.freeze({
+        A: Object.freeze({
+          code: 'A',
+          title: '训练 A',
+          badge: '计划 A',
+          exercises: Object.freeze(['squat', 'bench', 'row'])
+        }),
+        B: Object.freeze({
+          code: 'B',
+          title: '训练 B',
+          badge: '计划 B',
+          exercises: Object.freeze(['squat', 'ohp', 'deadlift'])
+        })
+      });
+
+      /* ==================== [模块 2] 应用状态与安全 DOM 工具 ==================== */
+      const state = {
+        records: [],
+        selectedChartExercise: 'squat',
+        storageAvailable: true,
+        storageAlert: null,
+        editingRecordId: null,
+        formPlan: 'A',
+        draftWeights: Object.create(null),
+        pendingConfirmAction: null,
+        toastTimer: null
+      };
+
+      const dom = {
+        alertBanner: document.getElementById('alertBanner'),
+        alertTitle: document.getElementById('alertTitle'),
+        alertMessage: document.getElementById('alertMessage'),
+        alertActions: document.getElementById('alertActions'),
+        nextPlanTitle: document.getElementById('nextPlanTitle'),
+        nextPlanBadge: document.getElementById('nextPlanBadge'),
+        nextExerciseList: document.getElementById('nextExerciseList'),
+        startRecordBtn: document.getElementById('startRecordBtn'),
+        overviewGrid: document.getElementById('overviewGrid'),
+        chartSubtitle: document.getElementById('chartSubtitle'),
+        chartTabs: document.getElementById('chartTabs'),
+        chartContainer: document.getElementById('chartContainer'),
+        historyCount: document.getElementById('historyCount'),
+        historyList: document.getElementById('historyList'),
+        exportBackupBtn: document.getElementById('exportBackupBtn'),
+        importBackupBtn: document.getElementById('importBackupBtn'),
+        importFileInput: document.getElementById('importFileInput'),
+        recordModal: document.getElementById('recordModal'),
+        recordModalTitle: document.getElementById('recordModalTitle'),
+        recordModalCloseBtn: document.getElementById('recordModalCloseBtn'),
+        recordForm: document.getElementById('recordForm'),
+        formSummaryError: document.getElementById('formSummaryError'),
+        planToggleA: document.getElementById('planToggleA'),
+        planToggleB: document.getElementById('planToggleB'),
+        workoutDateInput: document.getElementById('workoutDateInput'),
+        workoutDateError: document.getElementById('workoutDateError'),
+        exerciseInputsContainer: document.getElementById('exerciseInputsContainer'),
+        workoutNoteInput: document.getElementById('workoutNoteInput'),
+        noteCharCount: document.getElementById('noteCharCount'),
+        workoutNoteError: document.getElementById('workoutNoteError'),
+        recordCancelBtn: document.getElementById('recordCancelBtn'),
+        recordSubmitBtn: document.getElementById('recordSubmitBtn'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmModalTitle: document.getElementById('confirmModalTitle'),
+        confirmModalCloseBtn: document.getElementById('confirmModalCloseBtn'),
+        confirmModalMessage: document.getElementById('confirmModalMessage'),
+        confirmCancelBtn: document.getElementById('confirmCancelBtn'),
+        confirmOkBtn: document.getElementById('confirmOkBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      function clearElement(el) {
+        while (el.firstChild) {
+          el.removeChild(el.firstChild);
+        }
+      }
+
+      function createEl(tag, className, text) {
+        const el = document.createElement(tag);
+        if (className) {
+          el.className = className;
+        }
+        if (text !== undefined && text !== null) {
+          el.textContent = String(text);
+        }
+        return el;
+      }
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        if (attrs) {
+          const keys = Object.keys(attrs);
+          for (let i = 0; i < keys.length; i += 1) {
+            el.setAttribute(keys[i], String(attrs[keys[i]]));
+          }
+        }
+        return el;
+      }
+
+      function showToast(message) {
+        if (state.toastTimer) {
+          clearTimeout(state.toastTimer);
+        }
+        dom.toast.textContent = String(message);
+        dom.toast.classList.add('visible');
+        state.toastTimer = setTimeout(function () {
+          dom.toast.classList.remove('visible');
+        }, 2800);
+      }
+
+      function hasOwn(obj, key) {
+        return Object.prototype.hasOwnProperty.call(obj, key);
+      }
+
+      function isPlainObject(value) {
+        if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+          return false;
+        }
+        const proto = Object.getPrototypeOf(value);
+        return proto === Object.prototype || proto === null;
+      }
+
+      function pad2(num) {
+        return String(num).padStart(2, '0');
+      }
+
+      function getLocalDateString(dateObj) {
+        const d = dateObj || new Date();
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      function getLocalIsoTimestamp(dateObj) {
+        const d = dateObj || new Date();
+        const offsetMinutes = -d.getTimezoneOffset();
+        const sign = offsetMinutes >= 0 ? '+' : '-';
+        const absOffset = Math.abs(offsetMinutes);
+        const offsetHours = pad2(Math.floor(absOffset / 60));
+        const offsetMins = pad2(absOffset % 60);
+        return (
+          d.getFullYear() + '-' +
+          pad2(d.getMonth() + 1) + '-' +
+          pad2(d.getDate()) + 'T' +
+          pad2(d.getHours()) + ':' +
+          pad2(d.getMinutes()) + ':' +
+          pad2(d.getSeconds()) +
+          sign + offsetHours + ':' + offsetMins
+        );
+      }
+
+      function formatWeight(num) {
+        const rounded = Math.round(num * 100) / 100;
+        return String(rounded);
+      }
+
+      function generateRecordId() {
+        const randomPart = Math.random().toString(36).slice(2, 8);
+        return 'w_' + Date.now() + '_' + randomPart;
+      }
+
+      /* ==================== [模块 3] 数据校验与安全清洗（防空/防溢出/防 XSS/防原型污染） ==================== */
+      function validateDateString(raw) {
+        if (typeof raw !== 'string') {
+          return { ok: false, error: '请选择有效的训练日期' };
+        }
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          return { ok: false, error: '训练日期不能为空' };
+        }
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+        if (!match) {
+          return { ok: false, error: '日期格式须为 YYYY-MM-DD' };
+        }
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        const day = Number(match[3]);
+        if (year < MIN_YEAR || year > MAX_YEAR) {
+          return { ok: false, error: '日期年份须在 ' + MIN_YEAR + ' 至 ' + MAX_YEAR + ' 之间' };
+        }
+        const check = new Date(year, month - 1, day);
+        if (
+          check.getFullYear() !== year ||
+          check.getMonth() !== month - 1 ||
+          check.getDate() !== day
+        ) {
+          return { ok: false, error: '请输入真实有效的日历日期' };
+        }
+        return { ok: true, value: trimmed };
+      }
+
+      function validateWeightInput(raw) {
+        if (raw === null || raw === undefined) {
+          return { ok: false, error: '重量不能为空' };
+        }
+        const str = typeof raw === 'number' ? String(raw) : String(raw).trim();
+        if (!str) {
+          return { ok: false, error: '重量不能为空' };
+        }
+        if (str.length > 10) {
+          return { ok: false, error: '输入字符过长，请检查重量数值' };
+        }
+        if (!/^\d{1,4}(\.\d{1,2})?$/.test(str)) {
+          return { ok: false, error: '请输入大于 0 的数字（最多 2 位小数，勿含符号或字母）' };
+        }
+        const num = Number(str);
+        if (!Number.isFinite(num) || num < MIN_WEIGHT) {
+          return { ok: false, error: '重量必须大于 0 kg' };
+        }
+        if (num > MAX_WEIGHT) {
+          return { ok: false, error: '重量不能超过 ' + MAX_WEIGHT + ' kg' };
+        }
+        return { ok: true, value: Math.round(num * 100) / 100 };
+      }
+
+      function validateNoteInput(raw) {
+        if (raw === null || raw === undefined) {
+          return { ok: true, value: '' };
+        }
+        if (typeof raw !== 'string') {
+          return { ok: false, error: '备注格式无效' };
+        }
+        if (raw.length > MAX_NOTE_LENGTH) {
+          return { ok: false, error: '备注不能超过 ' + MAX_NOTE_LENGTH + ' 个字符' };
+        }
+        return { ok: true, value: raw.trim() };
+      }
+
+      function validateTimestamp(raw, fallbackDate) {
+        if (typeof raw === 'string' && raw.trim().length > 0 && raw.trim().length <= 40) {
+          const parsed = Date.parse(raw.trim());
+          if (!Number.isNaN(parsed)) {
+            return raw.trim();
+          }
+        }
+        return fallbackDate + 'T00:00:00';
+      }
+
+      function sanitizeRecord(raw) {
+        if (!isPlainObject(raw)) {
+          return null;
+        }
+        const planCode = raw.plan;
+        if (planCode !== 'A' && planCode !== 'B') {
+          return null;
+        }
+        const dateRes = validateDateString(raw.date);
+        if (!dateRes.ok) {
+          return null;
+        }
+        if (!isPlainObject(raw.weights)) {
+          return null;
+        }
+
+        const expectedKeys = PLANS[planCode].exercises;
+        const cleanWeights = {};
+        for (let i = 0; i < expectedKeys.length; i += 1) {
+          const exKey = expectedKeys[i];
+          if (!hasOwn(raw.weights, exKey)) {
+            return null;
+          }
+          const weightVal = raw.weights[exKey];
+          if (typeof weightVal !== 'number' && typeof weightVal !== 'string') {
+            return null;
+          }
+          const wRes = validateWeightInput(weightVal);
+          if (!wRes.ok) {
+            return null;
+          }
+          cleanWeights[exKey] = wRes.value;
+        }
+
+        const noteRes = validateNoteInput(hasOwn(raw, 'note') ? raw.note : '');
+        if (!noteRes.ok) {
+          return null;
+        }
+
+        let cleanId = '';
+        if (typeof raw.id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(raw.id)) {
+          cleanId = raw.id;
+        } else {
+          cleanId = generateRecordId();
+        }
+
+        const createdAt = validateTimestamp(raw.createdAt, dateRes.value);
+        const updatedAt = validateTimestamp(raw.updatedAt, dateRes.value);
+
+        return {
+          id: cleanId,
+          date: dateRes.value,
+          plan: planCode,
+          weights: cleanWeights,
+          note: noteRes.value,
+          createdAt: createdAt,
+          updatedAt: updatedAt
+        };
+      }
+
+      function parseAndValidateDataset(rawText, strictMode) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (_err) {
+          return { ok: false, reason: 'JSON 语法解析失败，文件或本地数据已损坏' };
+        }
+
+        if (!isPlainObject(parsed)) {
+          return { ok: false, reason: '数据根节点格式不正确' };
+        }
+
+        if (hasOwn(parsed, 'app') && parsed.app !== APP_ID) {
+          return { ok: false, reason: '数据来源标识不匹配，非本工具生成的记录文件' };
+        }
+
+        if (hasOwn(parsed, 'schemaVersion') && parsed.schemaVersion !== SCHEMA_VERSION) {
+          return { ok: false, reason: '不支持的数据格式版本（仅支持 v' + SCHEMA_VERSION + '）' };
+        }
+
+        if (!Array.isArray(parsed.records)) {
+          return { ok: false, reason: '缺少有效的 records 记录列表' };
+        }
+
+        if (parsed.records.length > MAX_RECORDS) {
+          return { ok: false, reason: '记录数量超过上限（最多 ' + MAX_RECORDS + ' 条）' };
+        }
+
+        const validRecords = [];
+        const seenIds = Object.create(null);
+        let invalidCount = 0;
+
+        for (let i = 0; i < parsed.records.length; i += 1) {
+          const clean = sanitizeRecord(parsed.records[i]);
+          if (!clean) {
+            invalidCount += 1;
+            if (strictMode) {
+              return {
+                ok: false,
+                reason: '第 ' + (i + 1) + ' 条记录包含缺失、非法或越界字段，已中止恢复'
+              };
+            }
+            continue;
+          }
+          if (seenIds[clean.id]) {
+            clean.id = generateRecordId() + '_' + i;
+          }
+          seenIds[clean.id] = true;
+          validRecords.push(clean);
+        }
+
+        return {
+          ok: true,
+          records: validRecords,
+          invalidCount: invalidCount,
+          exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt : ''
+        };
+      }
+
+      /* ==================== [模块 4] 本地存储管理与容错启动（localStorage） ==================== */
+      function buildStoragePayload(records) {
+        return {
+          app: APP_ID,
+          schemaVersion: SCHEMA_VERSION,
+          unit: UNIT,
+          exportedAt: getLocalIsoTimestamp(),
+          recordCount: records.length,
+          records: records
+        };
+      }
+
+      function checkStorageAvailability() {
+        const probeKey = '__5x5_storage_probe__';
+        try {
+          window.localStorage.setItem(probeKey, '1');
+          window.localStorage.removeItem(probeKey);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function loadFromLocalStorageSafely() {
+        state.storageAvailable = checkStorageAvailability();
+        if (!state.storageAvailable) {
+          state.records = [];
+          state.storageAlert = {
+            type: 'warning',
+            title: '本地存储不可用',
+            message: '当前浏览器环境禁用或不支持 localStorage，页面已正常启动，但记录仅保留在本次会话中。请妥善保存自动下载的 JSON 备份文件。',
+            showRestore: true
+          };
+          return;
+        }
+
+        let rawText = null;
+        try {
+          rawText = window.localStorage.getItem(STORAGE_KEY);
+        } catch (_err) {
+          state.storageAvailable = false;
+          state.records = [];
+          state.storageAlert = {
+            type: 'error',
+            title: '本地数据读取失败',
+            message: '访问本地存储时出现异常，页面已以安全空状态启动。你可以从 iCloud 备份文件恢复数据。',
+            showRestore: true
+          };
+          return;
+        }
+
+        if (rawText === null || rawText === '') {
+          state.records = [];
+          state.storageAlert = null;
+          return;
+        }
+
+        const result = parseAndValidateDataset(rawText, false);
+        if (!result.ok) {
+          state.records = [];
+          state.storageAlert = {
+            type: 'error',
+            title: '本地数据出错',
+            message: '检测到本地存储数据已损坏（' + result.reason + '），页面已安全启动且未删除原始异常数据。请尽快使用 iCloud 中的 JSON 备份文件恢复。',
+            showRestore: true
+          };
+          return;
+        }
+
+        state.records = sortRecordsDesc(result.records);
+        if (result.invalidCount > 0) {
+          state.storageAlert = {
+            type: 'error',
+            title: '本地数据部分异常',
+            message: '本地数据中发现 ' + result.invalidCount + ' 条格式异常或越界记录已跳过，其余 ' + state.records.length + ' 条有效记录已正常加载。建议核对或从备份文件恢复。',
+            showRestore: true
+          };
+        } else {
+          state.storageAlert = null;
+        }
+      }
+
+      function saveToLocalStorageSafely(records) {
+        if (!state.storageAvailable) {
+          return { ok: false, error: '当前环境本地存储不可用，已为你导出 JSON 备份文件' };
+        }
+        try {
+          const payload = buildStoragePayload(records);
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          return { ok: true };
+        } catch (err) {
+          const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22);
+          const msg = isQuota
+            ? '本地存储空间不足，写入失败，请保存已自动下载的 JSON 备份文件'
+            : '本地存储写入异常，请保存已自动下载的 JSON 备份文件';
+          state.storageAlert = {
+            type: 'error',
+            title: '本地保存失败',
+            message: msg,
+            showRestore: false
+          };
+          return { ok: false, error: msg };
+        }
+      }
+
+      /* ==================== [模块 5] 备份导出与文件恢复（JSON） ==================== */
+      function buildBackupFilename(dateObj) {
+        const d = dateObj || new Date();
+        return (
+          '5x5-backup-' +
+          d.getFullYear() + '-' +
+          pad2(d.getMonth() + 1) + '-' +
+          pad2(d.getDate()) + '_' +
+          pad2(d.getHours()) + '-' +
+          pad2(d.getMinutes()) + '-' +
+          pad2(d.getSeconds()) +
+          '.json'
+        );
+      }
+
+      function triggerBackupDownload(records) {
+        try {
+          const now = new Date();
+          const payload = buildStoragePayload(records);
+          const formattedJson = JSON.stringify(payload, null, 2);
+          const blob = new Blob([formattedJson], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = buildBackupFilename(now);
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 10000);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function handleImportFileSelected(file) {
+        if (!file) {
+          return;
+        }
+        if (file.size === 0) {
+          showToast('备份文件为空，无法恢复');
+          return;
+        }
+        if (file.size > MAX_IMPORT_FILE_BYTES) {
+          showToast('备份文件超过 5 MB 上限，已拒绝读取');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = function () {
+          showToast('读取备份文件失败，请重试');
+        };
+        reader.onload = function () {
+          const text = typeof reader.result === 'string' ? reader.result : '';
+          const parsed = parseAndValidateDataset(text, true);
+          if (!parsed.ok) {
+            showToast('备份文件校验失败：' + parsed.reason);
+            return;
+          }
+
+          const sortedIncoming = sortRecordsDesc(parsed.records);
+          let dateRangeText = '无记录';
+          if (sortedIncoming.length > 0) {
+            const newest = sortedIncoming[0].date;
+            const oldest = sortedIncoming[sortedIncoming.length - 1].date;
+            dateRangeText = oldest === newest ? newest : oldest + ' 至 ' + newest;
+          }
+
+          const messageLines = [
+            '备份文件校验通过，包含 ' + sortedIncoming.length + ' 条训练记录。',
+            '日期范围：' + dateRangeText
+          ];
+          if (parsed.exportedAt) {
+            messageLines.push('备份时间：' + parsed.exportedAt.replace('T', ' ').slice(0, 19));
+          }
+          messageLines.push('\n确认恢复后将用此备份覆盖当前本地数据。');
+
+          openConfirmModal({
+            title: '确认从备份恢复',
+            message: messageLines.join('\n'),
+            confirmText: '确认恢复',
+            danger: false,
+            onConfirm: function () {
+              state.records = sortedIncoming;
+              state.storageAlert = null;
+              const saveRes = saveToLocalStorageSafely(state.records);
+              renderAll();
+              if (saveRes.ok) {
+                showToast('已成功恢复 ' + state.records.length + ' 条记录');
+              } else {
+                showToast('已载入备份，但本地存储写入受限');
+              }
+            }
+          });
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      /* ==================== [模块 6] 业务逻辑（A/B 交替、上次重量、排序） ==================== */
+      function compareRecordsDesc(a, b) {
+        if (a.date !== b.date) {
+          return a.date > b.date ? -1 : 1;
+        }
+        if (a.createdAt !== b.createdAt) {
+          return a.createdAt > b.createdAt ? -1 : 1;
+        }
+        return a.id > b.id ? -1 : 1;
+      }
+
+      function sortRecordsDesc(list) {
+        return list.slice().sort(compareRecordsDesc);
+      }
+
+      function getNextScheduledPlan() {
+        if (state.records.length === 0) {
+          return 'A';
+        }
+        const latest = state.records[0];
+        return latest.plan === 'A' ? 'B' : 'A';
+      }
+
+      function getLatestRecordForExercise(exKey, excludeRecordId) {
+        for (let i = 0; i < state.records.length; i += 1) {
+          const rec = state.records[i];
+          if (excludeRecordId && rec.id === excludeRecordId) {
+            continue;
+          }
+          if (hasOwn(rec.weights, exKey)) {
+            return {
+              weight: rec.weights[exKey],
+              date: rec.date
+            };
+          }
+        }
+        return null;
+      }
+
+      function getExerciseSeriesAsc(exKey) {
+        const points = [];
+        for (let i = state.records.length - 1; i >= 0; i -= 1) {
+          const rec = state.records[i];
+          if (hasOwn(rec.weights, exKey)) {
+            points.push({
+              date: rec.date,
+              weight: rec.weights[exKey]
+            });
+          }
+        }
+        return points;
+      }
+
+      /* ==================== [模块 7] 视图渲染：警示栏、下次计划与最新概览 ==================== */
+      function renderAlertBanner() {
+        clearElement(dom.alertActions);
+        if (!state.storageAlert) {
+          dom.alertBanner.classList.add('hidden');
+          dom.alertBanner.classList.remove('alert-error', 'alert-warning');
+          return;
+        }
+
+        dom.alertBanner.classList.remove('hidden', 'alert-error', 'alert-warning');
+        dom.alertBanner.classList.add(
+          state.storageAlert.type === 'warning' ? 'alert-warning' : 'alert-error'
+        );
+        dom.alertTitle.textContent = state.storageAlert.title;
+        dom.alertMessage.textContent = state.storageAlert.message;
+
+        if (state.storageAlert.showRestore) {
+          const restoreBtn = createEl('button', 'alert-btn', '从备份文件恢复');
+          restoreBtn.type = 'button';
+          restoreBtn.addEventListener('click', function () {
+            dom.importFileInput.click();
+          });
+          dom.alertActions.appendChild(restoreBtn);
+        }
+      }
+
+      function renderNextPlanCard() {
+        const nextCode = getNextScheduledPlan();
+        const plan = PLANS[nextCode];
+
+        dom.nextPlanTitle.textContent = plan.title;
+        dom.nextPlanBadge.textContent = plan.badge;
+        dom.nextPlanBadge.className = 'plan-badge ' + (nextCode === 'A' ? 'plan-a' : 'plan-b');
+
+        clearElement(dom.nextExerciseList);
+        for (let i = 0; i < plan.exercises.length; i += 1) {
+          const ex = EXERCISES[plan.exercises[i]];
+          const last = getLatestRecordForExercise(ex.key, null);
+
+          const row = createEl('div', 'next-exercise-row');
+          const left = createEl('div');
+          left.appendChild(createEl('span', 'next-exercise-name', ex.name));
+          left.appendChild(createEl('span', 'next-exercise-scheme', ex.scheme));
+
+          const rightText = last ? ('上次 ' + formatWeight(last.weight) + ' ' + UNIT) : '暂无记录';
+          const right = createEl('span', 'next-exercise-last', rightText);
+
+          row.appendChild(left);
+          row.appendChild(right);
+          dom.nextExerciseList.appendChild(row);
+        }
+      }
+
+      function renderOverviewGrid() {
+        clearElement(dom.overviewGrid);
+
+        for (let i = 0; i < EXERCISE_ORDER.length; i += 1) {
+          const ex = EXERCISES[EXERCISE_ORDER[i]];
+          const last = getLatestRecordForExercise(ex.key, null);
+          const isLastOddItem = i === EXERCISE_ORDER.length - 1;
+
+          const card = createEl('div', isLastOddItem ? 'overview-item overview-item-wide' : 'overview-item');
+
+          const topGroup = createEl('div');
+          topGroup.appendChild(createEl('div', 'overview-name', ex.name + ' · ' + ex.scheme));
+          if (isLastOddItem) {
+            topGroup.appendChild(createEl('div', 'overview-date', last ? last.date : '暂无记录'));
+          }
+
+          const valWrap = createEl('div', 'overview-value-wrap');
+          valWrap.appendChild(createEl('span', 'overview-weight', last ? formatWeight(last.weight) : '--'));
+          if (last) {
+            valWrap.appendChild(createEl('span', 'overview-unit', UNIT));
+          }
+
+          card.appendChild(topGroup);
+          card.appendChild(valWrap);
+          if (!isLastOddItem) {
+            card.appendChild(createEl('div', 'overview-date', last ? last.date : '暂无记录'));
+          }
+
+          dom.overviewGrid.appendChild(card);
+        }
+      }
+
+      /* ==================== [模块 8] 视图渲染：纯原生 SVG 重量趋势折线图 ==================== */
+      function renderChartTabs() {
+        clearElement(dom.chartTabs);
+        for (let i = 0; i < EXERCISE_ORDER.length; i += 1) {
+          const ex = EXERCISES[EXERCISE_ORDER[i]];
+          const isActive = state.selectedChartExercise === ex.key;
+          const btn = createEl('button', isActive ? 'chart-tab active' : 'chart-tab', ex.name);
+          btn.type = 'button';
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          btn.addEventListener('click', function () {
+            state.selectedChartExercise = ex.key;
+            renderChartTabs();
+            renderChart();
+          });
+          dom.chartTabs.appendChild(btn);
+        }
+      }
+
+      function formatShortDate(dateStr) {
+        return dateStr.slice(5);
+      }
+
+      function renderChart() {
+        clearElement(dom.chartContainer);
+        const ex = EXERCISES[state.selectedChartExercise] || EXERCISES.squat;
+        const series = getExerciseSeriesAsc(ex.key);
+
+        dom.chartSubtitle.textContent = series.length > 0 ? ('共 ' + series.length + ' 次') : '';
+
+        if (series.length === 0) {
+          dom.chartContainer.appendChild(
+            createEl('div', 'chart-empty', '暂无' + ex.name + '训练记录，完成记录后将自动生成趋势图')
+          );
+          return;
+        }
+
+        const width = 360;
+        const height = 190;
+        const padLeft = 44;
+        const padRight = 18;
+        const padTop = 24;
+        const padBottom = 30;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        let minVal = series[0].weight;
+        let maxVal = series[0].weight;
+        for (let i = 1; i < series.length; i += 1) {
+          if (series[i].weight < minVal) minVal = series[i].weight;
+          if (series[i].weight > maxVal) maxVal = series[i].weight;
+        }
+
+        let yMin;
+        let yMax;
+        if (minVal === maxVal) {
+          const delta = Math.max(2.5, Math.round(minVal * 0.1));
+          yMin = Math.max(0, minVal - delta);
+          yMax = maxVal + delta;
+        } else {
+          const span = maxVal - minVal;
+          const pad = span * 0.18;
+          yMin = Math.max(0, minVal - pad);
+          yMax = maxVal + pad;
+        }
+        if (yMax <= yMin) {
+          yMax = yMin + 10;
+        }
+
+        const svg = createSvgEl('svg', {
+          class: 'chart-svg',
+          viewBox: '0 0 ' + width + ' ' + height,
+          role: 'img',
+          'aria-label': ex.name + '重量变化趋势图'
+        });
+
+        // 渐变填充定义
+        const defs = createSvgEl('defs');
+        const gradId = 'chartAreaGrad_' + ex.key;
+        const grad = createSvgEl('linearGradient', {
+          id: gradId,
+          x1: '0',
+          y1: '0',
+          x2: '0',
+          y2: '1'
+        });
+        const stopTop = createSvgEl('stop', { offset: '0%', 'stop-color': 'var(--chart-area-top)' });
+        const stopBottom = createSvgEl('stop', { offset: '100%', 'stop-color': 'var(--chart-area-bottom)' });
+        grad.appendChild(stopTop);
+        grad.appendChild(stopBottom);
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        // Y 轴网格与刻度（4 档）
+        const yTicks = 3;
+        for (let t = 0; t <= yTicks; t += 1) {
+          const ratio = t / yTicks;
+          const yPos = padTop + plotH - ratio * plotH;
+          const val = yMin + ratio * (yMax - yMin);
+
+          svg.appendChild(createSvgEl('line', {
+            x1: padLeft,
+            y1: yPos.toFixed(1),
+            x2: width - padRight,
+            y2: yPos.toFixed(1),
+            stroke: 'var(--chart-grid)',
+            'stroke-width': '1'
+          }));
+
+          const label = createSvgEl('text', {
+            x: padLeft - 8,
+            y: (yPos + 4).toFixed(1),
+            'text-anchor': 'end',
+            fill: 'var(--text-tertiary)',
+            'font-size': '11',
+            'font-family': 'var(--font-sans)'
+          });
+          label.textContent = formatWeight(Math.round(val * 10) / 10);
+          svg.appendChild(label);
+        }
+
+        // 计算各数据点坐标
+        const coords = [];
+        for (let i = 0; i < series.length; i += 1) {
+          const x = series.length === 1
+            ? padLeft + plotW / 2
+            : padLeft + (i / (series.length - 1)) * plotW;
+          const y = padTop + plotH - ((series[i].weight - yMin) / (yMax - yMin)) * plotH;
+          coords.push({
+            x: x,
+            y: y,
+            weight: series[i].weight,
+            date: series[i].date
+          });
+        }
+
+        // 折线与面积填充
+        if (coords.length > 1) {
+          const linePoints = coords.map(function (pt) {
+            return pt.x.toFixed(1) + ',' + pt.y.toFixed(1);
+          }).join(' ');
+
+          const baseLineY = (padTop + plotH).toFixed(1);
+          const areaPath =
+            'M ' + coords[0].x.toFixed(1) + ' ' + baseLineY + ' ' +
+            coords.map(function (pt) {
+              return 'L ' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1);
+            }).join(' ') +
+            ' L ' + coords[coords.length - 1].x.toFixed(1) + ' ' + baseLineY + ' Z';
+
+          svg.appendChild(createSvgEl('path', {
+            d: areaPath,
+            fill: 'url(#' + gradId + ')'
+          }));
+
+          svg.appendChild(createSvgEl('polyline', {
+            points: linePoints,
+            fill: 'none',
+            stroke: 'var(--accent)',
+            'stroke-width': '2.5',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round'
+          }));
+        }
+
+        // 数据点圆点与最新值标注
+        const dotRadius = coords.length > 25 ? 2.5 : 4;
+        for (let i = 0; i < coords.length; i += 1) {
+          const pt = coords[i];
+          const isLast = i === coords.length - 1;
+          svg.appendChild(createSvgEl('circle', {
+            cx: pt.x.toFixed(1),
+            cy: pt.y.toFixed(1),
+            r: isLast ? 4.5 : dotRadius,
+            fill: isLast ? 'var(--accent)' : 'var(--bg-card)',
+            stroke: 'var(--accent)',
+            'stroke-width': '2'
+          }));
+
+          if (coords.length <= 7 || isLast) {
+            const valText = createSvgEl('text', {
+              x: pt.x.toFixed(1),
+              y: Math.max(12, pt.y - 9).toFixed(1),
+              'text-anchor': isLast && coords.length > 1 ? 'end' : 'middle',
+              fill: isLast ? 'var(--accent)' : 'var(--text-secondary)',
+              'font-size': '11',
+              'font-weight': isLast ? '700' : '600',
+              'font-family': 'var(--font-sans)'
+            });
+            valText.textContent = formatWeight(pt.weight);
+            svg.appendChild(valText);
+          }
+        }
+
+        // X 轴日期刻度（最多均匀展示 4 个，避免重叠）
+        const xLabelIndices = [];
+        if (coords.length === 1) {
+          xLabelIndices.push(0);
+        } else if (coords.length <= 4) {
+          for (let i = 0; i < coords.length; i += 1) {
+            xLabelIndices.push(i);
+          }
+        } else {
+          xLabelIndices.push(0);
+          xLabelIndices.push(Math.round((coords.length - 1) / 3));
+          xLabelIndices.push(Math.round(((coords.length - 1) * 2) / 3));
+          xLabelIndices.push(coords.length - 1);
+        }
+
+        for (let i = 0; i < xLabelIndices.length; i += 1) {
+          const idx = xLabelIndices[i];
+          const pt = coords[idx];
+          let anchor = 'middle';
+          if (coords.length > 1 && idx === 0) anchor = 'start';
+          if (coords.length > 1 && idx === coords.length - 1) anchor = 'end';
+
+          const dateLabel = createSvgEl('text', {
+            x: pt.x.toFixed(1),
+            y: (height - 8).toFixed(1),
+            'text-anchor': anchor,
+            fill: 'var(--text-tertiary)',
+            'font-size': '11',
+            'font-family': 'var(--font-sans)'
+          });
+          dateLabel.textContent = formatShortDate(pt.date);
+          svg.appendChild(dateLabel);
+        }
+
+        dom.chartContainer.appendChild(svg);
+      }
+
+      /* ==================== [模块 9] 视图渲染：历史记录列表 ==================== */
+      function renderHistoryList() {
+        clearElement(dom.historyList);
+        dom.historyCount.textContent = state.records.length > 0 ? ('共 ' + state.records.length + ' 条') : '';
+
+        if (state.records.length === 0) {
+          dom.historyList.appendChild(createEl('div', 'history-empty', '还没有训练记录，点击上方「开始记录」添加第一条'));
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < state.records.length; i += 1) {
+          const rec = state.records[i];
+          const plan = PLANS[rec.plan];
+
+          const card = createEl('article', 'history-card');
+
+          // 顶部信息与操作按钮
+          const top = createEl('div', 'history-card-top');
+          const meta = createEl('div', 'history-meta');
+          meta.appendChild(createEl('span', 'plan-badge ' + (rec.plan === 'A' ? 'plan-a' : 'plan-b'), plan.badge));
+          meta.appendChild(createEl('span', 'history-date', rec.date));
+
+          const actions = createEl('div', 'history-actions');
+          const editBtn = createEl('button', 'btn-inline', '编辑');
+          editBtn.type = 'button';
+          editBtn.addEventListener('click', function () {
+            openRecordModalForEdit(rec);
+          });
+
+          const delBtn = createEl('button', 'btn-inline btn-danger', '删除');
+          delBtn.type = 'button';
+          delBtn.addEventListener('click', function () {
+            requestDeleteRecord(rec);
+          });
+
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+          top.appendChild(meta);
+          top.appendChild(actions);
+          card.appendChild(top);
+
+          // 3 个动作重量
+          const liftsGrid = createEl('div', 'history-lifts');
+          for (let j = 0; j < plan.exercises.length; j += 1) {
+            const ex = EXERCISES[plan.exercises[j]];
+            const weight = rec.weights[ex.key];
+            const cell = createEl('div', 'history-lift-cell');
+            cell.appendChild(createEl('span', 'history-lift-name', ex.name));
+            cell.appendChild(createEl('span', 'history-lift-weight', formatWeight(weight) + ' ' + UNIT));
+            liftsGrid.appendChild(cell);
+          }
+          card.appendChild(liftsGrid);
+
+          // 备注（纯文本安全输出）
+          if (rec.note) {
+            card.appendChild(createEl('p', 'history-note', rec.note));
+          }
+
+          fragment.appendChild(card);
+        }
+
+        dom.historyList.appendChild(fragment);
+      }
+
+      function renderAll() {
+        renderAlertBanner();
+        renderNextPlanCard();
+        renderOverviewGrid();
+        renderChartTabs();
+        renderChart();
+        renderHistoryList();
+      }
+
+      /* ==================== [模块 10] 交互控制：记录弹窗（新增/编辑） ==================== */
+      function clearFormErrors() {
+        dom.formSummaryError.textContent = '';
+        dom.formSummaryError.classList.add('hidden');
+        dom.workoutDateInput.classList.remove('field-invalid');
+        dom.workoutDateError.textContent = '';
+        dom.workoutDateError.classList.add('hidden');
+        dom.workoutNoteInput.classList.remove('field-invalid');
+        dom.workoutNoteError.textContent = '';
+        dom.workoutNoteError.classList.add('hidden');
+
+        const inputs = dom.exerciseInputsContainer.querySelectorAll('input[data-exercise-key]');
+        for (let i = 0; i < inputs.length; i += 1) {
+          inputs[i].classList.remove('field-invalid');
+        }
+        const errs = dom.exerciseInputsContainer.querySelectorAll('.field-error');
+        for (let i = 0; i < errs.length; i += 1) {
+          errs[i].textContent = '';
+          errs[i].classList.add('hidden');
+        }
+      }
+
+      function captureCurrentDraftWeights() {
+        const inputs = dom.exerciseInputsContainer.querySelectorAll('input[data-exercise-key]');
+        for (let i = 0; i < inputs.length; i += 1) {
+          const key = inputs[i].getAttribute('data-exercise-key');
+          if (key) {
+            state.draftWeights[key] = inputs[i].value;
+          }
+        }
+      }
+
+      function renderPlanExerciseInputs() {
+        clearElement(dom.exerciseInputsContainer);
+        const plan = PLANS[state.formPlan];
+
+        for (let i = 0; i < plan.exercises.length; i += 1) {
+          const ex = EXERCISES[plan.exercises[i]];
+          const last = getLatestRecordForExercise(ex.key, state.editingRecordId);
+          const inputId = 'weightInput_' + ex.key;
+          const errorId = 'weightError_' + ex.key;
+
+          const group = createEl('div', 'form-group');
+
+          const labelRow = createEl('div', 'form-label-row');
+          const label = createEl('label', 'form-label', ex.name + '（' + ex.scheme + '）');
+          label.setAttribute('for', inputId);
+          const refText = last
+            ? ('上次：' + formatWeight(last.weight) + ' ' + UNIT)
+            : '暂无历史参考';
+          const hint = createEl('span', 'form-hint', refText);
+          labelRow.appendChild(label);
+          labelRow.appendChild(hint);
+
+          const wrap = createEl('div', 'input-with-unit');
+          const input = createEl('input', 'text-input');
+          input.id = inputId;
+          input.type = 'text';
+          input.inputMode = 'decimal';
+          input.autocomplete = 'off';
+          input.spellcheck = false;
+          input.maxLength = 10;
+          input.placeholder = last ? ('参考 ' + formatWeight(last.weight)) : '输入重量';
+          input.setAttribute('data-exercise-key', ex.key);
+          input.setAttribute('aria-describedby', errorId);
+          if (typeof state.draftWeights[ex.key] === 'string') {
+            input.value = state.draftWeights[ex.key];
+          }
+          input.addEventListener('input', function () {
+            state.draftWeights[ex.key] = input.value;
+            input.classList.remove('field-invalid');
+            errEl.textContent = '';
+            errEl.classList.add('hidden');
+          });
+
+          const unitSuffix = createEl('span', 'input-unit-suffix', UNIT);
+          wrap.appendChild(input);
+          wrap.appendChild(unitSuffix);
+
+          const errEl = createEl('div', 'field-error hidden');
+          errEl.id = errorId;
+
+          group.appendChild(labelRow);
+          group.appendChild(wrap);
+          group.appendChild(errEl);
+          dom.exerciseInputsContainer.appendChild(group);
+        }
+      }
+
+      function updatePlanToggleUI() {
+        dom.planToggleA.classList.toggle('active', state.formPlan === 'A');
+        dom.planToggleB.classList.toggle('active', state.formPlan === 'B');
+      }
+
+      function updateNoteCounter() {
+        dom.noteCharCount.textContent = dom.workoutNoteInput.value.length + ' / ' + MAX_NOTE_LENGTH;
+      }
+
+      function openRecordModalForCreate() {
+        if (state.records.length >= MAX_RECORDS) {
+          showToast('记录条数已达上限（' + MAX_RECORDS + ' 条），无法继续新增');
+          return;
+        }
+        state.editingRecordId = null;
+        state.formPlan = getNextScheduledPlan();
+        state.draftWeights = Object.create(null);
+
+        dom.recordModalTitle.textContent = '记录本次训练';
+        dom.recordSubmitBtn.textContent = '保存记录';
+        dom.workoutDateInput.value = getLocalDateString();
+        dom.workoutNoteInput.value = '';
+        updateNoteCounter();
+        updatePlanToggleUI();
+        renderPlanExerciseInputs();
+        clearFormErrors();
+
+        dom.recordModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+
+        const firstInput = dom.exerciseInputsContainer.querySelector('input[data-exercise-key]');
+        if (firstInput) {
+          setTimeout(function () {
+            firstInput.focus();
+          }, 50);
+        }
+      }
+
+      function openRecordModalForEdit(record) {
+        state.editingRecordId = record.id;
+        state.formPlan = record.plan;
+        state.draftWeights = Object.create(null);
+
+        const keys = Object.keys(record.weights);
+        for (let i = 0; i < keys.length; i += 1) {
+          state.draftWeights[keys[i]] = formatWeight(record.weights[keys[i]]);
+        }
+
+        dom.recordModalTitle.textContent = '编辑训练记录';
+        dom.recordSubmitBtn.textContent = '保存修改';
+        dom.workoutDateInput.value = record.date;
+        dom.workoutNoteInput.value = record.note || '';
+        updateNoteCounter();
+        updatePlanToggleUI();
+        renderPlanExerciseInputs();
+        clearFormErrors();
+
+        dom.recordModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
+
+      function closeRecordModal() {
+        dom.recordModal.classList.add('hidden');
+        if (dom.confirmModal.classList.contains('hidden')) {
+          document.body.classList.remove('modal-open');
+        }
+      }
+
+      function handleSwitchFormPlan(newPlan) {
+        if (newPlan !== 'A' && newPlan !== 'B') {
+          return;
+        }
+        if (state.formPlan === newPlan) {
+          return;
+        }
+        captureCurrentDraftWeights();
+        state.formPlan = newPlan;
+        updatePlanToggleUI();
+        renderPlanExerciseInputs();
+        clearFormErrors();
+      }
+
+      function handleRecordFormSubmit(event) {
+        event.preventDefault();
+        clearFormErrors();
+
+        let firstInvalidEl = null;
+        let hasError = false;
+
+        // 1. 校验计划类型
+        if (state.formPlan !== 'A' && state.formPlan !== 'B') {
+          dom.formSummaryError.textContent = '训练计划类型异常，请重新选择';
+          dom.formSummaryError.classList.remove('hidden');
+          return;
+        }
+
+        // 2. 校验日期
+        const dateRes = validateDateString(dom.workoutDateInput.value);
+        if (!dateRes.ok) {
+          hasError = true;
+          dom.workoutDateInput.classList.add('field-invalid');
+          dom.workoutDateError.textContent = dateRes.error;
+          dom.workoutDateError.classList.remove('hidden');
+          firstInvalidEl = dom.workoutDateInput;
+        }
+
+        // 3. 逐项校验 3 个动作重量
+        const plan = PLANS[state.formPlan];
+        const validatedWeights = {};
+        for (let i = 0; i < plan.exercises.length; i += 1) {
+          const exKey = plan.exercises[i];
+          const input = document.getElementById('weightInput_' + exKey);
+          const errEl = document.getElementById('weightError_' + exKey);
+          const wRes = validateWeightInput(input ? input.value : '');
+          if (!wRes.ok) {
+            hasError = true;
+            if (input) {
+              input.classList.add('field-invalid');
+              if (!firstInvalidEl) {
+                firstInvalidEl = input;
+              }
+            }
+            if (errEl) {
+              errEl.textContent = wRes.error;
+              errEl.classList.remove('hidden');
+            }
+          } else {
+            validatedWeights[exKey] = wRes.value;
+          }
+        }
+
+        // 4. 校验备注
+        const noteRes = validateNoteInput(dom.workoutNoteInput.value);
+        if (!noteRes.ok) {
+          hasError = true;
+          dom.workoutNoteInput.classList.add('field-invalid');
+          dom.workoutNoteError.textContent = noteRes.error;
+          dom.workoutNoteError.classList.remove('hidden');
+          if (!firstInvalidEl) {
+            firstInvalidEl = dom.workoutNoteInput;
+          }
+        }
+
+        if (hasError) {
+          dom.formSummaryError.textContent = '请修正标红项后再保存';
+          dom.formSummaryError.classList.remove('hidden');
+          if (firstInvalidEl) {
+            firstInvalidEl.focus();
+          }
+          return;
+        }
+
+        // 5. 写入数据
+        const nowIso = getLocalIsoTimestamp();
+        const isEditing = Boolean(state.editingRecordId);
+        let updatedList;
+
+        if (isEditing) {
+          updatedList = state.records.map(function (rec) {
+            if (rec.id !== state.editingRecordId) {
+              return rec;
+            }
+            return {
+              id: rec.id,
+              date: dateRes.value,
+              plan: state.formPlan,
+              weights: validatedWeights,
+              note: noteRes.value,
+              createdAt: rec.createdAt,
+              updatedAt: nowIso
+            };
+          });
+        } else {
+          const newRecord = {
+            id: generateRecordId(),
+            date: dateRes.value,
+            plan: state.formPlan,
+            weights: validatedWeights,
+            note: noteRes.value,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          };
+          updatedList = state.records.concat([newRecord]);
+        }
+
+        state.records = sortRecordsDesc(updatedList);
+        state.storageAlert = null;
+
+        const saveRes = saveToLocalStorageSafely(state.records);
+        const backupOk = triggerBackupDownload(state.records);
+
+        closeRecordModal();
+        renderAll();
+
+        if (!saveRes.ok) {
+          showToast(saveRes.error);
+        } else if (backupOk) {
+          showToast(isEditing ? '修改已保存，并已触发全量备份下载' : '记录已保存，并已触发全量备份下载');
+        } else {
+          showToast(isEditing ? '修改已保存到本地，请手动导出备份' : '记录已保存到本地，请手动导出备份');
+        }
+      }
+
+      /* ==================== [模块 11] 交互控制：确认弹窗与事件绑定 ==================== */
+      function openConfirmModal(options) {
+        dom.confirmModalTitle.textContent = options.title || '请确认';
+        dom.confirmModalMessage.textContent = options.message || '';
+        dom.confirmOkBtn.textContent = options.confirmText || '确认';
+        dom.confirmOkBtn.classList.toggle('btn-confirm-danger', Boolean(options.danger));
+        state.pendingConfirmAction = options.onConfirm || null;
+
+        dom.confirmModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
+
+      function closeConfirmModal() {
+        dom.confirmModal.classList.add('hidden');
+        state.pendingConfirmAction = null;
+        if (dom.recordModal.classList.contains('hidden')) {
+          document.body.classList.remove('modal-open');
+        }
+      }
+
+      function requestDeleteRecord(record) {
+        const plan = PLANS[record.plan];
+        openConfirmModal({
+          title: '删除训练记录',
+          message: '确定要删除 ' + record.date + ' 的「' + plan.badge + '」记录吗？\n删除后将同步触发最新全量备份下载。',
+          confirmText: '确认删除',
+          danger: true,
+          onConfirm: function () {
+            state.records = state.records.filter(function (item) {
+              return item.id !== record.id;
+            });
+            const saveRes = saveToLocalStorageSafely(state.records);
+            const backupOk = triggerBackupDownload(state.records);
+            renderAll();
+            if (!saveRes.ok) {
+              showToast(saveRes.error);
+            } else if (backupOk) {
+              showToast('记录已删除，并已触发全量备份下载');
+            } else {
+              showToast('记录已删除，请手动导出最新备份');
+            }
+          }
+        });
+      }
+
+      function bindEvents() {
+        dom.startRecordBtn.addEventListener('click', openRecordModalForCreate);
+
+        dom.planToggleA.addEventListener('click', function () {
+          handleSwitchFormPlan('A');
+        });
+        dom.planToggleB.addEventListener('click', function () {
+          handleSwitchFormPlan('B');
+        });
+
+        dom.workoutDateInput.addEventListener('input', function () {
+          dom.workoutDateInput.classList.remove('field-invalid');
+          dom.workoutDateError.textContent = '';
+          dom.workoutDateError.classList.add('hidden');
+        });
+
+        dom.workoutNoteInput.addEventListener('input', function () {
+          updateNoteCounter();
+          dom.workoutNoteInput.classList.remove('field-invalid');
+          dom.workoutNoteError.textContent = '';
+          dom.workoutNoteError.classList.add('hidden');
+        });
+
+        dom.recordForm.addEventListener('submit', handleRecordFormSubmit);
+        dom.recordModalCloseBtn.addEventListener('click', closeRecordModal);
+        dom.recordCancelBtn.addEventListener('click', closeRecordModal);
+        dom.recordModal.addEventListener('click', function (event) {
+          if (event.target === dom.recordModal) {
+            closeRecordModal();
+          }
+        });
+
+        dom.confirmModalCloseBtn.addEventListener('click', closeConfirmModal);
+        dom.confirmCancelBtn.addEventListener('click', closeConfirmModal);
+        dom.confirmModal.addEventListener('click', function (event) {
+          if (event.target === dom.confirmModal) {
+            closeConfirmModal();
+          }
+        });
+        dom.confirmOkBtn.addEventListener('click', function () {
+          const action = state.pendingConfirmAction;
+          closeConfirmModal();
+          if (typeof action === 'function') {
+            action();
+          }
+        });
+
+        dom.exportBackupBtn.addEventListener('click', function () {
+          const ok = triggerBackupDownload(state.records);
+          showToast(ok ? '已触发全量 JSON 备份下载' : '导出备份失败，请重试');
+        });
+
+        dom.importBackupBtn.addEventListener('click', function () {
+          dom.importFileInput.value = '';
+          dom.importFileInput.click();
+        });
+
+        dom.importFileInput.addEventListener('change', function () {
+          const file = dom.importFileInput.files && dom.importFileInput.files[0];
+          dom.importFileInput.value = '';
+          handleImportFileSelected(file);
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') {
+            if (!dom.confirmModal.classList.contains('hidden')) {
+              closeConfirmModal();
+            } else if (!dom.recordModal.classList.contains('hidden')) {
+              closeRecordModal();
+            }
+          }
+        });
+      }
+
+      /* ==================== [模块 12] 应用安全启动入口 ==================== */
+      function initApp() {
+        try {
+          bindEvents();
+          loadFromLocalStorageSafely();
+          renderAll();
+        } catch (_fatalErr) {
+          state.records = [];
+          state.storageAlert = {
+            type: 'error',
+            title: '应用初始化异常',
+            message: '启动过程中检测到未知数据异常，页面已安全降级启动。请尝试使用备份文件恢复数据。',
+            showRestore: true
+          };
+          try {
+            renderAll();
+          } catch (_ignored) {
+            // 确保永不抛出未捕获异常导致白屏
+          }
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+</body>
+</html>
